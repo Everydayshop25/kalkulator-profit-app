@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Profit</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Animasi sederhana untuk transisi tab */
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4 font-sans text-slate-800">
+  
+  <div class="bg-white max-w-md w-full rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+    
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 text-white">
+      <div class="flex items-center gap-3 mb-2">
+        <i data-lucide="calculator" class="w-8 h-8 text-blue-200"></i>
+        <h1 class="text-2xl font-bold tracking-wide">Kalkulator Profit</h1>
+      </div>
+      <p class="text-blue-100 text-sm">Hitung margin keuntungan & target harga jual Anda dengan mudah.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex border-b border-slate-200 bg-slate-50">
+      <button id="tab-profit" onclick="switchTab('profit')" class="flex-1 py-4 text-sm font-semibold transition-colors flex items-center justify-center gap-2 text-blue-600 border-b-2 border-blue-600 bg-white">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+        Hitung Profit
+      </button>
+      <button id="tab-target" onclick="switchTab('target')" class="flex-1 py-4 text-sm font-semibold transition-colors flex items-center justify-center gap-2 text-slate-500 hover:text-slate-700">
+        <i data-lucide="tag" class="w-4 h-4"></i>
+        Target Harga
+      </button>
+    </div>
+
+    <div class="p-6">
+      
+      <!-- KONTEN TAB HITUNG PROFIT -->
+      <div id="content-profit" class="space-y-6 fade-in">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Harga Beli (Modal)</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-slate-400 font-medium">Rp</span>
+              </div>
+              <input type="text" id="hargaBeliProfit" inputmode="numeric" oninput="handleInput(event, calculateProfit)" class="block w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-lg font-semibold text-slate-800" placeholder="0">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Harga Jual</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-slate-400 font-medium">Rp</span>
+              </div>
+              <input type="text" id="hargaJualProfit" inputmode="numeric" oninput="handleInput(event, calculateProfit)" class="block w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-lg font-semibold text-slate-800" placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- State Kosong Profit -->
+        <div id="profitEmptyContainer" class="p-6 rounded-2xl bg-slate-50 border border-slate-100 text-center text-slate-400">
+          Masukkan harga beli dan jual untuk melihat hasil.
+        </div>
+
+        <!-- Hasil Profit -->
+        <div id="profitResultContainer" class="hidden p-5 rounded-2xl border">
+          <h3 class="text-sm font-semibold text-slate-500 mb-4 flex items-center gap-2">Hasil Perhitungan</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <p class="text-xs text-slate-500 mb-1 uppercase tracking-wider font-semibold">Status</p>
+              <div id="profitStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-bold">
+                <i id="profitStatusIcon" class="w-4 h-4"></i>
+                <span id="profitStatusText">PROFIT</span>
+              </div>
+            </div>
+            <div>
+              <p class="text-xs text-slate-500 mb-1 uppercase tracking-wider font-semibold">Persentase</p>
+              <p id="profitPersentase" class="text-2xl font-bold">0%</p>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200/50">
+            <p id="profitNominalLabel" class="text-xs text-slate-500 mb-1 uppercase tracking-wider font-semibold">Nominal Keuntungan</p>
+            <p id="profitNominal" class="text-xl font-bold">Rp 0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KONTEN TAB TARGET HARGA JUAL -->
+      <div id="content-target" class="space-y-6 hidden fade-in">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Harga Beli (Modal)</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-slate-400 font-medium">Rp</span>
+              </div>
+              <input type="text" id="hargaBeliTarget" inputmode="numeric" oninput="handleInput(event, calculateTarget)" class="block w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-lg font-semibold text-slate-800" placeholder="0">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Target Profit (%)</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                <i data-lucide="percent" class="w-5 h-5 text-slate-400"></i>
+              </div>
+              <input type="number" id="targetPersen" oninput="calculateTarget()" class="block w-full pl-4 pr-10 py-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-lg font-semibold text-slate-800" placeholder="Contoh: 20">
+            </div>
+          </div>
+        </div>
+
+        <!-- State Kosong Target -->
+        <div id="targetEmptyContainer" class="p-6 rounded-2xl bg-slate-50 border border-slate-100 text-center text-slate-400">
+          Masukkan modal dan target persentase profit Anda.
+        </div>
+
+        <!-- Hasil Target -->
+        <div id="targetResultContainer" class="hidden p-5 rounded-2xl bg-indigo-50 border border-indigo-100">
+          <h3 class="text-sm font-semibold text-indigo-800 mb-4 flex items-center gap-2">Rekomendasi Harga Jual</h3>
+          <div class="space-y-4">
+            <div>
+              <p class="text-xs text-indigo-600/70 mb-1 uppercase tracking-wider font-semibold">Harga Label (Coret 50%)</p>
+              <p id="hargaLabelTarget" class="text-3xl font-bold text-indigo-700">Rp 0</p>
+            </div>
+            <div class="pt-4 border-t border-indigo-200/50 flex justify-between items-center">
+              <div>
+                <p class="text-xs text-indigo-600/70 mb-1 uppercase tracking-wider font-semibold">Harga Netto</p>
+                <p id="hargaNettoTarget" class="text-lg font-semibold text-slate-700">Rp 0</p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs text-indigo-600/70 mb-1 uppercase tracking-wider font-semibold">Nominal Profit</p>
+                <p id="nominalProfitTarget" class="text-lg font-semibold text-emerald-600">+Rp 0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <script>
+    // Inisialisasi ikon dari Lucide
+    lucide.createIcons();
+
+    // Fungsi Format Rupiah
+    const formatRupiah = (number) => {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(number);
+    };
+
+    // Handler Input Angka (Hanya simpan angka, tampilkan format ribuan)
+    function handleInput(e, callback) {
+      let value = e.target.value.replace(/\D/g, ''); // Hapus non-digit
+      e.target.dataset.rawValue = value; // Simpan nilai asli di dataset
+      
+      if (value) {
+        e.target.value = new Intl.NumberFormat('id-ID').format(value);
+      } else {
+        e.target.value = '';
+      }
+      callback();
+    }
+
+    // Navigasi Tab
+    function switchTab(tab) {
+      const tabProfit = document.getElementById('tab-profit');
+      const tabTarget = document.getElementById('tab-target');
+      const contentProfit = document.getElementById('content-profit');
+      const contentTarget = document.getElementById('content-target');
+
+      if (tab === 'profit') {
+        tabProfit.className = "flex-1 py-4 text-sm font-semibold transition-colors flex items-center justify-center gap-2 text-blue-600 border-b-2 border-blue-600 bg-white";
+        tabTarget.className = "flex-1 py-4 text-sm font-semibold transition-colors flex items-center justify-center gap-2 text-slate-500 hover:text-slate-700";
+        contentProfit.classList.remove('hidden');
+        contentTarget.classList.add('hidden');
+      } else {
+        tabTarget.className = "flex-1 py-4 text-sm font-semibold transition-colors flex items-center justify-center gap-2 text-blue-600 border-b-2 border-blue-600 bg-white";
+        tabProfit.className = "flex-1 py-4 text-sm font-semibold transition-colors flex items-center justify-center gap-2 text-slate-500 hover:text-slate-700";
+        contentTarget.classList.remove('hidden');
+        contentProfit.classList.add('hidden');
+      }
+    }
+
+    // Kalkulasi Tab Profit
+    function calculateProfit() {
+      const beli = Number(document.getElementById('hargaBeliProfit').dataset.rawValue || 0);
+      const jual = Number(document.getElementById('hargaJualProfit').dataset.rawValue || 0);
+      
+      const emptyCont = document.getElementById('profitEmptyContainer');
+      const resultCont = document.getElementById('profitResultContainer');
+
+      if (beli > 0 && jual > 0) {
+        const selisih = jual - beli;
+        const persen = (selisih / beli) * 100;
+        const isProfit = selisih >= 0;
+
+        // Update UI Elements
+        document.getElementById('profitPersentase').innerText = Math.abs(persen).toFixed(2) + '%';
+        document.getElementById('profitNominal').innerText = formatRupiah(Math.abs(selisih));
+        document.getElementById('profitNominalLabel').innerText = isProfit ? 'Nominal Keuntungan' : 'Nominal Kerugian';
+        
+        const badge = document.getElementById('profitStatusBadge');
+        const icon = document.getElementById('profitStatusIcon');
+        const text = document.getElementById('profitStatusText');
+        const persentaseText = document.getElementById('profitPersentase');
+        const nominalText = document.getElementById('profitNominal');
+
+        if (isProfit) {
+          resultCont.className = "p-5 rounded-2xl border bg-emerald-50 border-emerald-100";
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700";
+          icon.setAttribute('data-lucide', 'trending-up');
+          text.innerText = 'PROFIT';
+          persentaseText.className = "text-2xl font-bold text-emerald-600";
+          nominalText.className = "text-xl font-bold text-emerald-700";
+        } else {
+          resultCont.className = "p-5 rounded-2xl border bg-rose-50 border-rose-100";
+          badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-bold bg-rose-100 text-rose-700";
+          icon.setAttribute('data-lucide', 'trending-down');
+          text.innerText = 'RUGI';
+          persentaseText.className = "text-2xl font-bold text-rose-600";
+          nominalText.className = "text-xl font-bold text-rose-700";
+        }
+        
+        lucide.createIcons(); // Re-render icon
+        emptyCont.classList.add('hidden');
+        resultCont.classList.remove('hidden');
+      } else {
+        emptyCont.classList.remove('hidden');
+        resultCont.classList.add('hidden');
+      }
+    }
+
+    // Kalkulasi Tab Target Harga
+    function calculateTarget() {
+      const beli = Number(document.getElementById('hargaBeliTarget').dataset.rawValue || 0);
+      const target = Number(document.getElementById('targetPersen').value || 0);
+
+      const emptyCont = document.getElementById('targetEmptyContainer');
+      const resultCont = document.getElementById('targetResultContainer');
+
+      if (beli > 0 && target > 0) {
+        const profitNominal = beli * (target / 100);
+        const hargaJual = beli + profitNominal;
+        const hargaMarkup = hargaJual * 2; // Harga coret 50%
+
+        document.getElementById('hargaLabelTarget').innerText = formatRupiah(hargaMarkup);
+        document.getElementById('hargaNettoTarget').innerText = formatRupiah(hargaJual);
+        document.getElementById('nominalProfitTarget').innerText = '+' + formatRupiah(profitNominal);
+
+        emptyCont.classList.add('hidden');
+        resultCont.classList.remove('hidden');
+      } else {
+        emptyCont.classList.remove('hidden');
+        resultCont.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
